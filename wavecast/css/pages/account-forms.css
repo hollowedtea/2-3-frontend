@@ -1,0 +1,64 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&display=swap');
+@import url('../base/var.css');
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: "Roboto Mono", monospace;
+  font-size: 16px;
+  color: var(--text);
+  background: var(--page);
+  text-align: center;
+}
+
+a { color: var(--blue-b); }
+
+.form {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 360px;
+  padding: 24px;
+}
+
+.form * {
+    margin: 10px;
+}
+
+.center {
+    display: flex;
+    justify-content: center;
+}
+
+input::placeholder {
+    font-family: "Roboto Mono", monospace;
+    text-align: center;
+    color: var(--text-dim);
+}
+
+input {
+    padding: 5px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--gray-b);
+}
+
+button {
+    color: var(--text);
+    background: var(--blue);
+    border: 1px solid var(--blue-b);
+    cursor: pointer;
+}
+
+button:hover { filter: brightness(1.25); }
+
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+input, button { transition: border-color .15s ease, filter .15s ease; }
+input:focus { border-color: var(--blue-b); }
+button:hover { filter: brightness(1.15); }

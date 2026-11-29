@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Music Streaming — Track</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/pages/track.css">
+</head>
+<body>
+<div class="layout">
+
+  <aside class="sidebar">
+    <a href="../index.html" class="sidebar__brand">
+      <div class="ph ph--blue logo">LOGOTYPE</div>
+      <div class="brand-name">Wavecast</div>
+    </a>
+
+    <div class="sidebar__list">
+      <a href="saved-tracks.html">
+        <div class="ph ph--green sidebar__title">SAVED PLAYLISTS</div>
+      </a>
+        
+
+      <a href="playlist.html" class="pl-item">
+        <div class="ph ph--pink pl-cover">COVER</div>
+        <div class="pl-text">
+          <div class="ph ph--yellow">PLAYLIST 1</div>
+          <div class="ph ph--gray">TRACK COUNT</div>
+        </div>
+      </a>
+      <a href="playlist.html" class="pl-item">
+        <div class="ph ph--pink pl-cover">COVER</div>
+        <div class="pl-text">
+          <div class="ph ph--yellow">PLAYLIST 2</div>
+          <div class="ph ph--gray">TRACK COUNT</div>
+        </div>
+      </a>
+      <a href="c" class="pl-item">
+        <div class="ph ph--pink pl-cover">COVER</div>
+        <div class="pl-text">
+          <div class="ph ph--yellow">PLAYLIST 3</div>
+          <div class="ph ph--gray">TRACK COUNT</div>
+        </div>
+      </a>
+      <a href="playlist.html" class="pl-item">
+        <div class="ph ph--pink pl-cover">COVER</div>
+        <div class="pl-text">
+          <div class="ph ph--yellow">PLAYLIST 4</div>
+          <div class="ph ph--gray">TRACK COUNT</div>
+        </div>
+      </a>
+    </div>
+  </aside>
+
+  <header class="header">
+    <form class="ph ph--green search" role="search" action="search.html">
+      <input type="search" placeholder="SEARCH BAR — ARTISTS, TRACKS AND PLAYLISTS" aria-label="Search artists, tracks and playlists">
+    </form>
+    <div class="header__user">
+      <div class="ph ph--pink photo">PHOTO</div>
+      <a href="login.html" class="ph ph--blue account">ACCOUNT</a>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <section class="box tp-hero">
+      <div class="ph ph--pink tp-hero__cover">TRACK COVER</div>
+
+      <div class="tp-hero__info">
+        <div class="ph ph--blue ph--inline">TRACK LABEL</div>
+        <div class="ph ph--yellow tp-hero__title">TRACK NAME</div>
+        <a href="#" class="ph ph--blue ph--inline tp-hero__artist">ARTIST NAME</a>
+
+        <div class="tp-hero__stats">
+          <div class="ph ph--blue">GENRE</div>
+          <div class="ph ph--gray">PLAYS</div>
+          <div class="ph ph--gray">SAVES</div>
+          <div class="ph ph--gray">COMMENTS COUNT</div>
+          <div class="ph ph--gray">RELEASE DATE</div>
+          <div class="ph ph--gray">DURATION</div>
+        </div>
+
+        <div class="tp-hero__actions">
+          <button type="button" class="ph ph--green">PLAY</button>
+          <button type="button" class="ph ph--pink">SAVE</button>
+          <button type="button" class="ph ph--gray">ADD TO PLAYLIST</button>
+          <button type="button" class="ph ph--gray">SHARE</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="ph ph--green waveform tp-wave">WAVEFORM</div>
+
+    <div class="columns">
+
+      <div class="tp-main">
+
+        <section class="box">
+          <h2 class="box__title">Lyrics</h2>
+          <div class="ph ph--gray lyrics">SONG LYRICS</div>
+        </section>
+
+        <section class="box">
+          <h2 class="box__title">Comments</h2>
+
+          <form class="cform" action="#" method="post">
+            <div class="ph ph--pink comment__photo">PHOTO</div>
+            <textarea name="comment" rows="3" placeholder="COMMENT TEXT FIELD" aria-label="Write a comment" required></textarea>
+            <button type="submit" class="ph ph--green">POST COMMENT</button>
+          </form>
+
+          <div class="ph ph--blue ph--inline comments-label">COMMENTS SORT / COUNT</div>
+
+          <article class="comment">
+            <div class="ph ph--pink comment__photo">PHOTO</div>
+            <div class="comment__body">
+              <div class="comment__head">
+                <a href="#" class="ph ph--blue">USER NAME</a>
+                <div class="ph ph--gray">DATE</div>
+              </div>
+              <div class="ph ph--yellow comment__text">COMMENT TEXT</div>
+              <div class="comment__actions">
+                <button type="button" class="ph ph--gray">LIKE</button>
+                <button type="button" class="ph ph--gray">REPLY</button>
+                <button type="button" class="ph ph--gray">REPORT</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="comment">
+            <div class="ph ph--pink comment__photo">PHOTO</div>
+            <div class="comment__body">
+              <div class="comment__head">
+                <a href="#" class="ph ph--blue">USER NAME</a>
+                <div class="ph ph--gray">DATE</div>
+              </div>
+              <div class="ph ph--yellow comment__text">COMMENT TEXT</div>
+              <div class="comment__actions">
+                <button type="button" class="ph ph--gray">LIKE</button>
+                <button type="button" class="ph ph--gray">REPLY</button>
+                <button type="button" class="ph ph--gray">REPORT</button>
+              </div>
+            </div>
+          </article>
+
+          <article class="comment">
+            <div class="ph ph--pink comment__photo">PHOTO</div>
+            <div class="comment__body">
+              <div class="comment__head">
+                <a href="#" class="ph ph--blue">USER NAME</a>
+                <div class="ph ph--gray">DATE</div>
+              </div>
+              <div class="ph ph--yellow comment__text">COMMENT TEXT</div>
+              <div class="comment__actions">
+                <button type="button" class="ph ph--gray">LIKE</button>
+                <button type="button" class="ph ph--gray">REPLY</button>
+                <button type="button" class="ph ph--gray">REPORT</button>
+              </div>
+            </div>
+          </article>
+
+          <button type="button" class="ph ph--green comments-more">LOAD MORE COMMENTS</button>
+        </section>
+
+      </div>
+
+      <aside class="right">
+
+        <section class="box mod">
+          <div class="ph ph--blue ph--inline">MODERATION — MODERATORS ONLY</div>
+          <div class="ph ph--gray">TRACK STATUS</div>
+          <textarea name="reason" rows="3" placeholder="DECISION REASON" aria-label="Decision reason"></textarea>
+          <div class="mod__actions">
+            <button type="button" class="ph ph--green">APPROVE</button>
+            <button type="button" class="ph ph--pink">DELETE</button>
+          </div>
+        </section>
+
+        <section class="box">
+          <div class="ph ph--blue ph--inline">TRACK ARTIST</div>
+          <div class="ph ph--pink artist__image">ARTIST IMAGE</div>
+          <div class="ph ph--yellow artist__name">ARTIST NAME</div>
+          <div class="artist__row">
+            <div class="ph ph--gray">SUBSCRIBERS</div>
+            <button type="button" class="ph ph--green">FOLLOW</button>
+          </div>
+        </section>
+
+        <section class="box">
+          <div class="ph ph--blue ph--inline">MORE FROM THIS ARTIST</div>
+          <div class="recent">
+            <div class="ph ph--pink recent__cover"></div>
+            <div class="ph ph--yellow recent__name">TRACK 1</div>
+            <button type="button" class="ph ph--green recent__btn" aria-label="Play track 1"></button>
+          </div>
+          <div class="recent">
+            <div class="ph ph--pink recent__cover"></div>
+            <div class="ph ph--yellow recent__name">TRACK 2</div>
+            <button type="button" class="ph ph--green recent__btn" aria-label="Play track 2"></button>
+          </div>
+          <div class="recent">
+            <div class="ph ph--pink recent__cover"></div>
+            <div class="ph ph--yellow recent__name">TRACK 3</div>
+            <button type="button" class="ph ph--green recent__btn" aria-label="Play track 3"></button>
+          </div>
+        </section>
+
+      </aside>
+    </div>
+  </main>
+
+  <footer class="player">
+    <div class="ph ph--pink player__cover">COVER</div>
+    <div class="ph ph--yellow player__now">NOW PLAYING</div>
+    <button type="button" class="ph ph--gray">BACK</button>
+    <button type="button" class="ph ph--green">PLAY</button>
+    <button type="button" class="ph ph--gray">FORWARD</button>
+    <div class="ph ph--blue player__progress">TRACK PROGRESS</div>
+    <div class="ph ph--gray player__time">TIME</div>
+  </footer>
+
+</div>
+</body>
+</html>

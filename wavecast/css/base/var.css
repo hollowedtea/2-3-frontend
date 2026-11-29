@@ -1,0 +1,26 @@
+:root {
+  
+  --pink: #43242b;      
+  --pink-b: #d27e99;    
+  --yellow: #49443c;    
+  --yellow-b: #c0a36e;  
+  --blue: #223249;      
+  --blue-b: #7e9cd8;    
+  --green: #2b3328;     
+  --green-b: #76946a;   
+  --gray: #2a2a37;      
+  --gray-b: #54546d;    
+
+  
+  --line: #363646;      
+  --page: #1f1f28;      
+  --surface: #1a1a22;   
+  --text: #dcd7ba;      
+  --text-dim: #727169;  
+  --focus: #7e9cd8;     
+  --focus-fill: rgba(126, 156, 216, 0.35);
+
+  --sidebar-w: 15%;
+  --header-h: 64px;
+  --player-h: 72px;
+}

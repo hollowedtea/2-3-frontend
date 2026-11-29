@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Music Streaming — Playlist</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/pages/playlist.css">
+</head>
+<body>
+<div class="layout">
+
+  <aside class="sidebar">
+    <a href="../index.html" class="sidebar__brand">
+      <div class="ph ph--blue logo">LOGOTYPE</div>
+      <div class="brand-name">Wavecast</div>
+    </a>
+
+    <div class="sidebar__list">
+      <a href="saved-tracks.html">
+        <div class="ph ph--green sidebar__title">SAVED PLAYLISTS</div>
+      </a>
+        
+
+      <a href="playlist.html" class="pl-item">
+        <div class="ph ph--pink pl-cover">COVER</div>
+        <div class="pl-text">
+          <div class="ph ph--yellow">PLAYLIST 1</div>
+          <div class="ph ph--gray">TRACK COUNT</div>
+        </div>
+      </a>
+      <a href="playlist.html" class="pl-item">
+        <div class="ph ph--pink pl-cover">COVER</div>
+        <div class="pl-text">
+          <div class="ph ph--yellow">PLAYLIST 2</div>
+          <div class="ph ph--gray">TRACK COUNT</div>
+        </div>
+      </a>
+      <a href="c" class="pl-item">
+        <div class="ph ph--pink pl-cover">COVER</div>
+        <div class="pl-text">
+          <div class="ph ph--yellow">PLAYLIST 3</div>
+          <div class="ph ph--gray">TRACK COUNT</div>
+        </div>
+      </a>
+      <a href="playlist.html" class="pl-item">
+        <div class="ph ph--pink pl-cover">COVER</div>
+        <div class="pl-text">
+          <div class="ph ph--yellow">PLAYLIST 4</div>
+          <div class="ph ph--gray">TRACK COUNT</div>
+        </div>
+      </a>
+    </div>
+  </aside>
+
+  <header class="header">
+    <form class="ph ph--green search" role="search" action="search.html">
+      <input type="search" placeholder="SEARCH BAR — ARTISTS, TRACKS AND PLAYLISTS" aria-label="Search artists, tracks and playlists">
+    </form>
+    <div class="header__user">
+      <div class="ph ph--pink photo">PHOTO</div>
+      <a href="login.html" class="ph ph--blue account">ACCOUNT</a>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <section class="box pl-hero">
+      <div class="ph ph--pink pl-hero__cover">PLAYLIST COVER</div>
+
+      <div class="pl-hero__info">
+        <div class="ph ph--blue ph--inline">PLAYLIST LABEL</div>
+        <div class="ph ph--yellow pl-hero__title">PLAYLIST NAME</div>
+        <div class="ph ph--gray pl-hero__desc">PLAYLIST DESCRIPTION</div>
+
+        <div class="pl-hero__owner">
+          <div class="ph ph--pink owner-photo">PHOTO</div>
+          <a href="#" class="ph ph--blue">OWNER NAME</a>
+          <div class="ph ph--gray">TRACK COUNT</div>
+          <div class="ph ph--gray">TOTAL DURATION</div>
+          <div class="ph ph--gray">SAVES</div>
+        </div>
+
+        <div class="pl-hero__actions">
+          <button type="button" class="ph ph--green">PLAY ALL</button>
+          <button type="button" class="ph ph--pink">SAVE PLAYLIST</button>
+          <button type="button" class="ph ph--gray">SHARE</button>
+          <button type="button" class="ph ph--gray">EDIT</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="columns">
+
+      <section class="box">
+        <h2 class="box__title">Track list</h2>
+
+        <div class="tl tl--head">
+          <div class="ph ph--gray">#</div>
+          <div class="ph ph--gray">COVER</div>
+          <div class="ph ph--gray">TRACK / ARTIST</div>
+          <div class="ph ph--gray tl__genre">GENRE</div>
+          <div class="ph ph--gray tl__plays">PLAYS</div>
+          <div class="ph ph--gray">TIME</div>
+          <div class="ph ph--gray">SAVE</div>
+        </div>
+
+        <div class="tl">
+          <div class="ph ph--gray">1</div>
+          <div class="ph ph--pink tl__cover"></div>
+          <div class="tl__title">
+            <a href="track.html" class="ph ph--yellow">TRACK NAME</a>
+            <a href="#" class="ph ph--blue">ARTIST NAME</a>
+          </div>
+          <div class="ph ph--blue tl__genre">GENRE</div>
+          <div class="ph ph--gray tl__plays">PLAYS</div>
+          <div class="ph ph--gray">0:00</div>
+          <button type="button" class="ph ph--pink" aria-label="Save track 1"></button>
+        </div>
+
+        <div class="tl">
+          <div class="ph ph--gray">2</div>
+          <div class="ph ph--pink tl__cover"></div>
+          <div class="tl__title">
+            <a href="track.html" class="ph ph--yellow">TRACK NAME</a>
+            <a href="#" class="ph ph--blue">ARTIST NAME</a>
+          </div>
+          <div class="ph ph--blue tl__genre">GENRE</div>
+          <div class="ph ph--gray tl__plays">PLAYS</div>
+          <div class="ph ph--gray">0:00</div>
+          <button type="button" class="ph ph--pink" aria-label="Save track 2"></button>
+        </div>
+
+        <div class="tl">
+          <div class="ph ph--gray">3</div>
+          <div class="ph ph--pink tl__cover"></div>
+          <div class="tl__title">
+            <a href="track.html" class="ph ph--yellow">TRACK NAME</a>
+            <a href="#" class="ph ph--blue">ARTIST NAME</a>
+          </div>
+          <div class="ph ph--blue tl__genre">GENRE</div>
+          <div class="ph ph--gray tl__plays">PLAYS</div>
+          <div class="ph ph--gray">0:00</div>
+          <button type="button" class="ph ph--pink" aria-label="Save track 3"></button>
+        </div>
+
+        <div class="tl">
+          <div class="ph ph--gray">4</div>
+          <div class="ph ph--pink tl__cover"></div>
+          <div class="tl__title">
+            <a href="track.html" class="ph ph--yellow">TRACK NAME</a>
+            <a href="#" class="ph ph--blue">ARTIST NAME</a>
+          </div>
+          <div class="ph ph--blue tl__genre">GENRE</div>
+          <div class="ph ph--gray tl__plays">PLAYS</div>
+          <div class="ph ph--gray">0:00</div>
+          <button type="button" class="ph ph--pink" aria-label="Save track 4"></button>
+        </div>
+
+        <div class="tl">
+          <div class="ph ph--gray">5</div>
+          <div class="ph ph--pink tl__cover"></div>
+          <div class="tl__title">
+            <a href="track.html" class="ph ph--yellow">TRACK NAME</a>
+            <a href="#" class="ph ph--blue">ARTIST NAME</a>
+          </div>
+          <div class="ph ph--blue tl__genre">GENRE</div>
+          <div class="ph ph--gray tl__plays">PLAYS</div>
+          <div class="ph ph--gray">0:00</div>
+          <button type="button" class="ph ph--pink" aria-label="Save track 5"></button>
+        </div>
+      </section>
+
+      <aside class="right">
+
+        <section class="box">
+          <div class="ph ph--blue ph--inline">PLAYLIST CREATOR</div>
+          <div class="ph ph--pink artist__image">CREATOR IMAGE</div>
+          <div class="ph ph--yellow artist__name">CREATOR NAME</div>
+          <div class="artist__row">
+            <div class="ph ph--gray">SUBSCRIBERS</div>
+            <button type="button" class="ph ph--green">FOLLOW</button>
+          </div>
+        </section>
+
+        <section class="box">
+          <div class="ph ph--blue ph--inline">SIMILAR PLAYLISTS</div>
+          <div class="recent">
+            <div class="ph ph--pink recent__cover"></div>
+            <div class="ph ph--yellow recent__name">PLAYLIST 1</div>
+            <button type="button" class="ph ph--green recent__btn" aria-label="Open playlist 1"></button>
+          </div>
+          <div class="recent">
+            <div class="ph ph--pink recent__cover"></div>
+            <div class="ph ph--yellow recent__name">PLAYLIST 2</div>
+            <button type="button" class="ph ph--green recent__btn" aria-label="Open playlist 2"></button>
+          </div>
+          <div class="recent">
+            <div class="ph ph--pink recent__cover"></div>
+            <div class="ph ph--yellow recent__name">PLAYLIST 3</div>
+            <button type="button" class="ph ph--green recent__btn" aria-label="Open playlist 3"></button>
+          </div>
+        </section>
+
+      </aside>
+    </div>
+  </main>
+
+  <footer class="player">
+    <div class="ph ph--pink player__cover">COVER</div>
+    <div class="ph ph--yellow player__now">NOW PLAYING</div>
+    <button type="button" class="ph ph--gray">BACK</button>
+    <button type="button" class="ph ph--green">PLAY</button>
+    <button type="button" class="ph ph--gray">FORWARD</button>
+    <div class="ph ph--blue player__progress">TRACK PROGRESS</div>
+    <div class="ph ph--gray player__time">TIME</div>
+  </footer>
+
+</div>
+</body>
+</html>

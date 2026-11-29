@@ -1,0 +1,131 @@
+.tp-hero {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 14px;
+}
+
+.tp-hero__cover {
+  width: 220px;
+  height: 220px;
+  flex: none;
+}
+
+.tp-hero__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tp-hero__title { width: 70%; min-height: 54px; font-size: 12px; }
+.tp-hero__artist { min-width: 140px; }
+
+.tp-hero__stats,
+.tp-hero__tags,
+.tp-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tp-hero__stats .ph { min-width: 84px; }
+.tp-hero__tags .ph { min-width: 56px; min-height: 22px; padding: 2px 8px; }
+
+.tp-hero__actions { margin-top: auto; }
+.tp-hero__actions .ph { min-width: 96px; }
+
+.tp-wave { min-height: 72px; margin-bottom: 14px; }
+
+.tp-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.lyrics { min-height: 260px; }
+
+textarea {
+  width: 100%;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--gray-b);
+  resize: vertical;
+}
+
+textarea::placeholder {
+  color: var(--text);
+  opacity: 0.7;
+  text-transform: uppercase;
+}
+
+.cform {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.cform button { grid-column: 2; justify-self: end; min-width: 140px; }
+
+.comments-label { margin-bottom: 10px; }
+
+.comment {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+
+.comment__photo {
+  width: 36px;
+  height: 36px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 6px;
+}
+
+.comment__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.comment__head,
+.comment__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.comment__text { min-height: 48px; justify-content: flex-start; }
+.comment__actions .ph { min-height: 22px; padding: 2px 10px; }
+
+.comments-more {
+  display: inline-flex;
+  margin-top: 8px;
+  min-width: 180px;
+}
+
+.mod { border-color: var(--pink-b); }
+.mod__actions { display: flex; gap: 6px; }
+.mod__actions .ph { flex: 1; }
+
+@media (max-width: 900px) {
+  .tp-hero__title { width: 100%; }
+}
+
+@media (max-width: 640px) {
+  .tp-hero { flex-direction: column; }
+  .tp-hero__cover { width: 100%; height: 180px; }
+  .cform { grid-template-columns: 1fr; }
+  .cform button { grid-column: 1; justify-self: stretch; }
+  .cform .comment__photo { display: none; }
+}

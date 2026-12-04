@@ -7,7 +7,9 @@ export default defineConfig({
   server: {
     proxy: {
       '/api': 'http://localhost:10000',
-      '/uploads': 'http://localhost:10000',
+      '/music': 'http://localhost:10000',
+      '/covers': 'http://localhost:10000',
+      '/images': 'http://localhost:10000',
     },
   },
 })

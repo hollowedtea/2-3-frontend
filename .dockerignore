@@ -3,9 +3,6 @@
 **/archieve
 **/.git
 **/.vite
-**/backend/public/music
-**/backend/public/covers
-**/backend/public/images
 **/backend/public/index.html
 *.log
 .DS_Store

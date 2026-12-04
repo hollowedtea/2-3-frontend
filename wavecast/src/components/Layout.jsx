@@ -45,7 +45,7 @@ export default function Layout() {
 
   const logout = async () => {
     const token = localStorage.getItem('wavecast_token');
-    try { await fetch('http://localhost:4000/api/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + token } }); } catch {}
+    try { await fetch('/api/logout', { method: 'POST', headers: { Authorization: 'Bearer ' + token } }); } catch {}
     localStorage.removeItem('wavecast_token');
     localStorage.removeItem('wavecast_user');
     localStorage.removeItem('wavecast_logged_in');

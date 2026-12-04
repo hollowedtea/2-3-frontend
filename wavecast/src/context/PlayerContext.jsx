@@ -45,7 +45,7 @@ export function PlayerProvider({ children }) {
   currentTrackRef.current = currentTrack;
 
   useEffect(() => {
-    fetch('http://localhost:4000/api/tracks')
+    fetch('/api/tracks')
       .then((r) => r.json())
       .then((d) => { if (d.tracks) setTracks(d.tracks.map(norm)); })
       .catch(() => {});

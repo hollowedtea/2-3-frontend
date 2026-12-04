@@ -1,0 +1,120 @@
+.account-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.account__section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.account__profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.account__avatar,
+.account__avatar-image {
+  width: 56px;
+  height: 56px;
+  min-height: 56px;
+  padding: 2px;
+  font-size: 8px;
+  flex: none;
+  object-fit: cover;
+}
+
+.account__name {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.account__public,
+.account__logout {
+  align-self: flex-start;
+}
+
+.account__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.row-head .box__title {
+  margin-bottom: 0;
+}
+
+/* Library rows */
+.account-track,
+.account-playlist,
+.account-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  padding: 8px;
+}
+
+.account-track__cover,
+.account-playlist__cover {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 2px;
+  font-size: 7px;
+  flex: none;
+}
+
+.account-track__body,
+.account-picker__body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.account-track__title {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.account-playlist__name {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  padding: 0;
+}
+
+.account-playlist__title {
+  font-size: 16px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.account-playlist__name .track__metrics {
+  font-size: 10px;
+  text-align: left;
+}
+
+@media (max-width: 900px) {
+  .account-page {
+    grid-template-columns: 1fr;
+  }
+
+  .account-track,
+  .account-playlist {
+    flex-wrap: wrap;
+  }
+}

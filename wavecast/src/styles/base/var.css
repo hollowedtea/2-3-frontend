@@ -1,0 +1,28 @@
+:root {
+  color-scheme: dark;
+
+  --pink: #3d1720;
+  --pink-b: #fc2b73;
+  --yellow: #3d3112;
+  --yellow-b: #ffca00;
+  --blue: #19283c;
+  --blue-b: #009fff;
+  --green: #163023;
+  --green-b: #07c480;
+  --gray: #1d1d1d;
+  --gray-b: #636363;
+
+  --line: #262626;
+  --page: #0a0a0a;
+  --transparent: #00000000;
+  --chrome: var(--transparent);
+  --surface: var(--transparent);
+  --text: #fafafa;
+  --text-dim: #a3a3a3;
+  --focus: #009fff;
+  --focus-fill: rgba(0, 159, 255, 0.35);
+
+  --sidebar-w: 15%;
+  --header-h: 64px;
+  --player-h: 72px;
+}

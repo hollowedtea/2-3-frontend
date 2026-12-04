@@ -1,0 +1,31 @@
+.modal--queue {
+  width: min(92vw, 760px);
+  max-width: 760px;
+  max-height: 80vh;
+}
+
+.queue {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.queue__title-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.queue__title-row .track__name {
+  width: auto;
+  flex: 1;
+  min-width: 0;
+}
+
+.queue__index {
+  flex: none;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-dim);
+}

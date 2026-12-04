@@ -1,0 +1,36 @@
+.header__account,
+.header__logout,
+.header__login,
+.header__upload {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 34px;
+  padding: 6px 10px;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  background: var(--transparent);
+  border: 1px solid var(--gray-b);
+  color: var(--text);
+}
+
+.header__account:hover,
+.header__logout:hover,
+.header__login:hover,
+.header__upload:hover {
+  background: var(--gray);
+  border-color: var(--gray-b);
+  filter: brightness(1);
+}
+
+.header__account { border-color: var(--blue-b); }
+.header__account:hover { background: var(--blue); }
+
+.header__logout { border-color: var(--pink-b); }
+.header__logout:hover { background: var(--pink); }
+
+.header__login,
+.header__upload { border-color: var(--green-b); }
+.header__login:hover,
+.header__upload:hover { background: var(--green); }

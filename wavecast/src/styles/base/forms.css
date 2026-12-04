@@ -1,0 +1,147 @@
+/* Shared form layout */
+.form,
+.account-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.form {
+  max-width: 420px;
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+
+.form > * {
+  margin: 0;
+}
+
+.form__title {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.form a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Fields */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 10px;
+  text-align: left;
+}
+
+.field input,
+.form input,
+.account-form input,
+.form textarea,
+.account-form textarea {
+  width: 100%;
+  min-height: 30px;
+  padding: 5px 8px;
+  background: var(--surface);
+  color: inherit;
+  border: 1px solid var(--gray-b);
+  font: inherit;
+  font-size: 12px;
+  text-transform: none;
+  resize: vertical;
+}
+
+.field input::placeholder,
+.form textarea::placeholder,
+.account-form textarea::placeholder {
+  color: var(--text-dim);
+}
+
+.form input:focus,
+.form textarea:focus,
+.account-form input:focus,
+.account-form textarea:focus {
+  border-color: var(--blue-b);
+}
+
+/* Form actions */
+.form button,
+.account-form button {
+  cursor: pointer;
+  align-self: flex-start;
+}
+
+.form button:not(.track__buttons):not(.link),
+.account-form button:not(.track__buttons):not(.link) {
+  background: var(--blue-b);
+  color: var(--page);
+  border: 1px solid var(--blue-b);
+}
+
+.form button:hover,
+.account-form button:hover {
+  filter: brightness(1.15);
+}
+
+.form input,
+.form button,
+.account-form input,
+.account-form button {
+  transition: border-color 0.15s ease, filter 0.15s ease;
+}
+
+.form .track__buttons {
+  min-width: 120px;
+}
+
+.center {
+  display: flex;
+  justify-content: space-evenly;
+}
+
+.form-error {
+  color: var(--pink-b);
+  font-size: 11px;
+}
+
+.account-form button {
+  align-self: flex-start;
+}
+
+/* Image upload */
+.image-upload {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 10px;
+  text-align: left;
+}
+
+.image-upload__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.image-upload__preview,
+.image-upload__empty {
+  width: 56px;
+  height: 56px;
+  min-height: 56px;
+  padding: 2px;
+  font-size: 7px;
+  object-fit: cover;
+  flex: none;
+}
+
+.image-upload input[type="file"] {
+  max-width: 220px;
+  font-size: 10px;
+}

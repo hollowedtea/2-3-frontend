@@ -1,4 +1,4 @@
-const API_BASE = 'http://localhost:4000';
+const API_BASE = 'http://localhost:10000';
 
 function getToken() {
   return localStorage.getItem('wavecast_token');

@@ -6,7 +6,7 @@ const auth = require('./auth');
 const db = require('./db');
 const { createProfile } = db;
 
-const PORT = process.env.PORT || 4000;
+const PORT = process.env.PORT || 10000;
 const PUBLIC = path.join(__dirname, 'public');
 const MAX_BODY_BYTES = 50e6;
 const MAX_PLAY_SECONDS = 3600;

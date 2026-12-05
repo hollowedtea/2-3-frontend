@@ -16,7 +16,7 @@ export default function Layout() {
   const navigate = useNavigate();
   const player = usePlayer();
   const library = useLibrary();
-  const { currentTrack, currentIndex, playing, progress, volume, queue, playQueueIndex, removeFromQueue, clearQueue, toggle, prev, next, seek, onVolume, setAudio, playsById } = player;
+  const { currentTrack, currentIndex, playing, progress, volume, queue, playQueueIndex, removeFromQueue, clearQueue, toggle, prev, next, seek, seekDown, seekUp, onVolume, setAudio, playsById } = player;
   const [queueOpen, setQueueOpen] = useState(false);
   const [headerQuery, setHeaderQuery] = useState('');
   const [spin, setSpin] = useState(0);
@@ -140,7 +140,20 @@ export default function Layout() {
             </div>
           )}
         </div>
-        <div className="player__progress" id="playerProgress" onClick={seek}></div>
+        <input
+          className="player__progress"
+          id="playerProgress"
+          type="range"
+          min="0"
+          max="1"
+          step="0.001"
+          defaultValue="0"
+          onInput={seek}
+          onPointerDown={seekDown}
+          onPointerUp={seekUp}
+          onPointerCancel={seekUp}
+          aria-label="Seek"
+        />
         <a className="player__progress-text">{progress}</a>
         <button type="button" className="player__queue" onClick={() => setQueueOpen(true)} aria-label="Queue">≡</button>
       </footer>

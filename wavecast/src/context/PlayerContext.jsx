@@ -55,6 +55,7 @@ export function PlayerProvider({ children }) {
   const currentTrackRef = useRef(null);
   const hasPlayedRef = useRef(false);
   const nextRef = useRef(null);
+  const resumeAfterSeekRef = useRef(false);
   const [audioReady, setAudioReady] = useState(false);
   const setAudio = useCallback((node) => {
     audioRef.current = node;
@@ -90,7 +91,10 @@ export function PlayerProvider({ children }) {
       const duration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
       setProgress(formatTime(audio.currentTime) + ' / ' + formatTime(duration));
       const el = document.getElementById('playerProgress');
-      if (el) el.style.setProperty('--progress', duration ? (audio.currentTime / duration) * 100 + '%' : '0%');
+      if (el) {
+        el.style.setProperty('--progress', duration ? (audio.currentTime / duration) * 100 + '%' : '0%');
+        el.value = duration ? audio.currentTime / duration : 0;
+      }
     };
 
     const onPlay = () => {
@@ -114,7 +118,10 @@ export function PlayerProvider({ children }) {
       setPlaying(false);
       setProgress('0:00 / 0:00');
       const el = document.getElementById('playerProgress');
-      if (el) el.style.setProperty('--progress', '0%');
+      if (el) {
+        el.style.setProperty('--progress', '0%');
+        el.value = 0;
+      }
     };
 
     const events = {
@@ -271,11 +278,25 @@ export function PlayerProvider({ children }) {
   const prev = () => advance(-1);
   nextRef.current = next;
 
+  // Pause while scrubbing, then resume at the chosen timestamp on release.
+  const seekDown = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    resumeAfterSeekRef.current = !audio.paused;
+    if (!audio.paused) audio.pause();
+  };
+
   const seek = (e) => {
     const audio = audioRef.current;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const ratio = (e.clientX - rect.left) / rect.width;
+    const ratio = Number(e.target.value);
     if (audio && audio.duration) audio.currentTime = Math.max(0, Math.min(1, ratio)) * audio.duration;
+  };
+
+  const seekUp = () => {
+    const audio = audioRef.current;
+    const shouldResume = resumeAfterSeekRef.current;
+    resumeAfterSeekRef.current = false;
+    if (audio && shouldResume) audio.play().catch(() => {});
   };
   const onVolume = (e) => {
     const v = normalizeVolume(e.target.value);
@@ -284,7 +305,7 @@ export function PlayerProvider({ children }) {
   };
 
   return (
-    <PlayerContext.Provider value={{ tracks, queue, currentTrack, currentIndex, playing, progress, volume, recent, clearRecent, playsById, playTrack, addToQueue, playQueueIndex, playQueue, removeFromQueue, clearQueue, toggle, prev, next, seek, onVolume, audioRef, setAudio }}>
+    <PlayerContext.Provider value={{ tracks, queue, currentTrack, currentIndex, playing, progress, volume, recent, clearRecent, playsById, playTrack, addToQueue, playQueueIndex, playQueue, removeFromQueue, clearQueue, toggle, prev, next, seek, seekDown, seekUp, onVolume, audioRef, setAudio }}>
       {children}
     </PlayerContext.Provider>
   );

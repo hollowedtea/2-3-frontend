@@ -1,7 +1,7 @@
 const { DatabaseSync } = require('node:sqlite');
 const path = require('path');
 
-const db = new DatabaseSync(path.join(__dirname, 'data.db'));
+const db = new DatabaseSync('/db/data.db');
 
 // Core schema. Tables are created only when they do not already exist.
 db.exec(`

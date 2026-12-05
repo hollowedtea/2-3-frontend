@@ -11,7 +11,7 @@ RUN npm run build
 # Runtime image: Node backend serving the API and the built frontend.
 FROM node:22-alpine
 WORKDIR /app/backend
-COPY backend/server.js backend/auth.js backend/db.js backend/data.db ./
+COPY backend/server.js backend/auth.js backend/db.js ./
 COPY --from=frontend-build /app/wavecast/dist ./public
 
 EXPOSE 10000

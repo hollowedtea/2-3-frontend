@@ -7,7 +7,8 @@ const db = require('./db');
 const { createProfile } = db;
 
 const PORT = process.env.PORT || 10000;
-const PUBLIC = path.join(__dirname, 'public');
+const PUBLIC = process.env.PUBLIC_DIR || '/db/public';
+const STATIC = process.env.STATIC_DIR || path.join(__dirname, 'public');
 const MAX_BODY_BYTES = 50e6;
 const MAX_PLAY_SECONDS = 3600;
 
@@ -77,6 +78,17 @@ function send(res, status, payload) {
   res.end(JSON.stringify(payload));
 }
 
+// Look for a file in the uploads tree first, then in the built frontend tree.
+// Returns null when the path is missing or escapes both roots.
+function resolveStaticPath(urlPath) {
+  for (const root of [PUBLIC, STATIC]) {
+    const filePath = path.join(root, urlPath);
+    if (filePath !== root && !filePath.startsWith(root + path.sep)) continue;
+    if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) return filePath;
+  }
+  return null;
+}
+
 function serveStatic(req, res) {
   let urlPath;
 
@@ -88,21 +100,46 @@ function serveStatic(req, res) {
     return true;
   }
 
-  const filePath = path.join(PUBLIC, urlPath);
-  const insidePublic = filePath === PUBLIC || filePath.startsWith(PUBLIC + path.sep);
+  const filePath = resolveStaticPath(urlPath);
+  if (!filePath) return false;
 
-  if (!insidePublic) {
-    res.statusCode = 403;
-    res.end('Forbidden');
+  const ext = path.extname(filePath).toLowerCase();
+  const size = fs.statSync(filePath).size;
+
+  res.setHeader('Content-Type', MIME[ext] || 'application/octet-stream');
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Accept-Ranges', 'bytes');
+
+  // Honour single byte ranges so media can be seeked in every browser.
+  const match = req.headers.range && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range.trim());
+
+  if (!match || (!match[1] && !match[2])) {
+    res.setHeader('Content-Length', size);
+    fs.createReadStream(filePath).pipe(res);
     return true;
   }
 
-  if (!fs.existsSync(filePath) || !fs.statSync(filePath).isFile()) return false;
+  let start, end;
+  if (!match[1]) {
+    // Suffix range: the last N bytes.
+    start = Math.max(0, size - Number(match[2]));
+    end = size - 1;
+  } else {
+    start = Number(match[1]);
+    end = match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
+  }
 
-  const ext = path.extname(filePath).toLowerCase();
-  res.setHeader('Content-Type', MIME[ext] || 'application/octet-stream');
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  fs.createReadStream(filePath).pipe(res);
+  if (start > end || start >= size) {
+    res.statusCode = 416;
+    res.setHeader('Content-Range', 'bytes */' + size);
+    res.end();
+    return true;
+  }
+
+  res.statusCode = 206;
+  res.setHeader('Content-Range', 'bytes ' + start + '-' + end + '/' + size);
+  res.setHeader('Content-Length', end - start + 1);
+  fs.createReadStream(filePath, { start, end }).pipe(res);
   return true;
 }
 
@@ -949,7 +986,7 @@ const server = http.createServer(async (req, res) => {
 
     // Serve the built frontend for any other GET request (SPA fallback).
     if (req.method === 'GET' && !url.startsWith('/api/')) {
-      const indexPath = path.join(PUBLIC, 'index.html');
+      const indexPath = path.join(STATIC, 'index.html');
       if (fs.existsSync(indexPath) && fs.statSync(indexPath).isFile()) {
         res.statusCode = 200;
         res.setHeader('Content-Type', 'text/html; charset=utf-8');

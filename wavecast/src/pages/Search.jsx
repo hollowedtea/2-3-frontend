@@ -64,7 +64,7 @@ export default function Search() {
         {tracks.map((t) => (
           <article className="box track" key={t.id}>
             <div className="track__row">
-              <Cover src={t.cover} className="track__cover" placeholder="Track Cover" />
+              <Cover src={t.cover} className="track__cover" placeholder="Track Cover" linkTo={'/track?id=' + t.id} />
               <div className="track__body">
                 <Link to={'/track?id=' + t.id} className="track__name">{t.title}</Link>
                 {t.profile_id
@@ -93,7 +93,7 @@ export default function Search() {
         {profiles.map((p) => (
           <article className="box track" key={'p' + p.id}>
             <div className="track__row">
-              <Cover src={p.avatar} className="track__cover" placeholder="Avatar" />
+              <Cover src={p.avatar} className="track__cover" placeholder="Avatar" linkTo={'/profile/' + p.id} />
               <div className="track__body">
                 <Link to={'/profile/' + p.id} className="track__name">{p.name}</Link>
                 <div className="track__author">Profile</div>
@@ -112,7 +112,7 @@ export default function Search() {
         {playlists.map((p) => (
           <article className="box track" key={'l' + p.id}>
             <div className="track__row">
-              <Cover src={p.cover} className="track__cover" placeholder="Playlist Cover" />
+              <Cover src={p.cover} className="track__cover" placeholder="Playlist Cover" linkTo={'/playlist?id=' + p.id}/>
               <div className="track__body">
                 <Link to={'/playlist?id=' + p.id} className="track__name">{p.name}</Link>
                 <div className="track__author">By {p.owner}</div>

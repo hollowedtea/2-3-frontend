@@ -190,6 +190,8 @@ function commentRow(row) {
     track_id: row.track_id,
     user_id: row.user_id,
     author: row.author || 'Unknown',
+    author_avatar: row.author_avatar || '',
+    author_profile_id: row.author_profile_id || null,
     body: row.body,
     created_at: row.created_at
   };
@@ -197,7 +199,8 @@ function commentRow(row) {
 
 function getComment(id) {
   return db.prepare(`
-    SELECT c.id, c.track_id, c.user_id, c.body, c.created_at, u.username AS author
+    SELECT c.id, c.track_id, c.user_id, c.body, c.created_at,
+      u.username AS author, u.avatar AS author_avatar, u.profile_id AS author_profile_id
     FROM comments c
     JOIN users u ON u.id = c.user_id
     WHERE c.id = ?
@@ -485,7 +488,8 @@ const server = http.createServer(async (req, res) => {
         }
 
         const rows = db.prepare(`
-          SELECT c.id, c.track_id, c.user_id, c.body, c.created_at, u.username AS author
+          SELECT c.id, c.track_id, c.user_id, c.body, c.created_at,
+            u.username AS author, u.avatar AS author_avatar, u.profile_id AS author_profile_id
           FROM comments c
           JOIN users u ON u.id = c.user_id
           WHERE c.track_id = ?
@@ -886,18 +890,21 @@ const server = http.createServer(async (req, res) => {
 
     const playlistMatch = url.match(/^\/api\/playlists\/(\d+)$/);
     if (playlistMatch) {
-      const user = requireUser(req, res);
-      if (!user) return;
-
       const playlistId = Number(playlistMatch[1]);
-      getOwnedPlaylist(user.id, playlistId);
 
       if (req.method === 'GET') {
+        const playlist = db.prepare('SELECT * FROM playlists WHERE id = ?').get(playlistId);
+        if (!playlist) {
+          const error = new Error('Playlist not found');
+          error.status = 404;
+          throw error;
+        }
+
         const rows = db.prepare(`
           ${TRACK_SELECT}
           JOIN playlist_tracks pt ON pt.track_id = t.id
           WHERE pt.playlist_id = ?
-          ORDER BY pt.rowid DESC
+          ORDER BY pt.rowid ASC
         `).all(playlistId);
 
         send(res, 200, {
@@ -906,6 +913,10 @@ const server = http.createServer(async (req, res) => {
         });
         return;
       }
+
+      const user = requireUser(req, res);
+      if (!user) return;
+      getOwnedPlaylist(user.id, playlistId);
 
       if (req.method === 'PUT') {
         const body = await parseBody(req);

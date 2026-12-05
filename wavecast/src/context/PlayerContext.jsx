@@ -9,6 +9,30 @@ function norm(track) {
   return { ...track, src: mediaUrl(track.src) };
 }
 
+const VOLUME_KEY = 'wavecast_volume';
+
+function formatTime(value) {
+  if (!Number.isFinite(value) || value < 0) return '0:00';
+  const minutes = Math.floor(value / 60);
+  const seconds = Math.floor(value % 60);
+  return minutes + ':' + (seconds < 10 ? '0' : '') + seconds;
+}
+
+function normalizeVolume(value) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return 1;
+  return Math.min(1, Math.max(0, number));
+}
+
+function loadVolume() {
+  try {
+    const raw = localStorage.getItem(VOLUME_KEY);
+    return raw === null ? 1 : normalizeVolume(raw);
+  } catch {
+    return 1;
+  }
+}
+
 // Recently played tracks are stored per user so guests never share history.
 function recentKey(user) {
   return user ? 'wavecast_recent_' + user.id : null;
@@ -29,6 +53,8 @@ export function PlayerProvider({ children }) {
   const { user } = useLibrary();
   const audioRef = useRef(null);
   const currentTrackRef = useRef(null);
+  const hasPlayedRef = useRef(false);
+  const nextRef = useRef(null);
   const [audioReady, setAudioReady] = useState(false);
   const setAudio = useCallback((node) => {
     audioRef.current = node;
@@ -37,9 +63,10 @@ export function PlayerProvider({ children }) {
   const [tracks, setTracks] = useState([]);
   const [queue, setQueue] = useState([]);
   const [currentTrack, setCurrentTrack] = useState(null);
+  const [currentIndex, setCurrentIndex] = useState(-1);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState('0:00 / 0:00');
-  const [volume, setVolume] = useState(1);
+  const [volume, setVolume] = useState(loadVolume);
   const [recent, setRecent] = useState(() => loadRecent(null));
   const [playsById, setPlaysById] = useState({});
   currentTrackRef.current = currentTrack;
@@ -54,18 +81,55 @@ export function PlayerProvider({ children }) {
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio || !currentTrack) return;
+
+    // A new src temporarily pauses the element; ignore that pause until real playback starts.
+    hasPlayedRef.current = false;
     audio.src = currentTrack.src;
-    const onTime = () => {
-      if (audio.duration) {
-        const pct = (audio.currentTime / audio.duration) * 100;
-        const m = (s) => { const mm = Math.floor(s/60); const ss = Math.floor(s%60); return mm + ':' + (ss<10?'0':'') + ss; };
-        setProgress(m(audio.currentTime) + ' / ' + m(audio.duration));
-        const el = document.getElementById('playerProgress');
-        if (el) el.style.setProperty('--progress', pct + '%');
-      }
+
+    const updateProgress = () => {
+      const duration = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+      setProgress(formatTime(audio.currentTime) + ' / ' + formatTime(duration));
+      const el = document.getElementById('playerProgress');
+      if (el) el.style.setProperty('--progress', duration ? (audio.currentTime / duration) * 100 + '%' : '0%');
     };
-    audio.addEventListener('timeupdate', onTime);
-    return () => audio.removeEventListener('timeupdate', onTime);
+
+    const onPlay = () => {
+      hasPlayedRef.current = true;
+      setPlaying(true);
+      updateProgress();
+    };
+    const onPause = () => {
+      if (!hasPlayedRef.current) return;
+      setPlaying(false);
+      updateProgress();
+    };
+    const onEnded = () => {
+      hasPlayedRef.current = false;
+      setPlaying(false);
+      updateProgress();
+      if (nextRef.current) nextRef.current();
+    };
+    const onError = () => {
+      hasPlayedRef.current = false;
+      setPlaying(false);
+      setProgress('0:00 / 0:00');
+      const el = document.getElementById('playerProgress');
+      if (el) el.style.setProperty('--progress', '0%');
+    };
+
+    const events = {
+      play: onPlay,
+      pause: onPause,
+      ended: onEnded,
+      error: onError,
+      timeupdate: updateProgress,
+      seeked: updateProgress,
+      loadedmetadata: updateProgress,
+      durationchange: updateProgress,
+    };
+
+    Object.entries(events).forEach(([name, handler]) => audio.addEventListener(name, handler));
+    return () => Object.entries(events).forEach(([name, handler]) => audio.removeEventListener(name, handler));
   }, [currentTrack, audioReady]);
 
   useEffect(() => {
@@ -112,7 +176,7 @@ export function PlayerProvider({ children }) {
     const audio = audioRef.current;
     if (!audio) return;
     if (playing && currentTrack) {
-      audio.play().catch(()=>{});
+      audio.play().catch(() => setPlaying(false));
     } else {
       audio.pause();
     }
@@ -121,6 +185,7 @@ export function PlayerProvider({ children }) {
   useEffect(() => {
     const audio = audioRef.current;
     if (audio) audio.volume = volume;
+    try { localStorage.setItem(VOLUME_KEY, String(volume)); } catch {}
   }, [volume, audioReady]);
 
   const addToQueue = (track) => {
@@ -129,32 +194,54 @@ export function PlayerProvider({ children }) {
 
   const removeFromQueue = (i) => {
     setQueue((q) => q.filter((_, idx) => idx !== i));
+
+    // Keep the marker pointing at the same position when an earlier item is removed.
+    if (i < currentIndex) setCurrentIndex((idx) => idx - 1);
+    if (i === currentIndex) {
+      setCurrentIndex(-1);
+      setCurrentTrack(null);
+      setPlaying(false);
+    }
   };
 
-  const clearQueue = () => setQueue([]);
+  const clearQueue = () => {
+    setQueue([]);
+    setCurrentIndex(-1);
+    setCurrentTrack(null);
+    setPlaying(false);
+  };
 
   const playTrack = (track) => {
     const nt = norm(track);
-    setQueue((q) => (q.some((t) => t.src === nt.src) ? q : [...q, nt]));
+    const existing = queue.findIndex((t) => t.src === nt.src);
+    const index = existing >= 0 ? existing : queue.length;
+
+    if (existing < 0) setQueue((q) => [...q, nt]);
     setCurrentTrack(nt);
+    setCurrentIndex(index);
     setPlaying(true);
     recordPlay(nt);
   };
 
   const advance = (dir) => {
     if (!queue.length) return;
-    if (!currentTrack) {
-      setCurrentTrack(queue[0]);
-      setPlaying(true);
-      recordPlay(queue[0]);
-      return;
-    }
-    const idx = queue.findIndex((t) => t.src === currentTrack.src);
-    if (idx === -1) return;
-    const next = (idx + dir + queue.length) % queue.length;
-    setCurrentTrack(queue[next]);
+    const index = currentIndex >= 0 && currentIndex < queue.length
+      ? (currentIndex + dir + queue.length) % queue.length
+      : 0;
+
+    setCurrentTrack(queue[index]);
+    setCurrentIndex(index);
     setPlaying(true);
-    recordPlay(queue[next]);
+    recordPlay(queue[index]);
+  };
+
+  const playQueueIndex = (index) => {
+    const track = queue[index];
+    if (!track) return;
+    setCurrentTrack(track);
+    setCurrentIndex(index);
+    setPlaying(true);
+    recordPlay(track);
   };
 
   const playQueue = (list) => {
@@ -162,13 +249,19 @@ export function PlayerProvider({ children }) {
     if (!normalized.length) return;
     setQueue(normalized);
     setCurrentTrack(normalized[0]);
+    setCurrentIndex(0);
     setPlaying(true);
     recordPlay(normalized[0]);
   };
 
   const toggle = () => {
     if (!currentTrack) {
-      if (queue.length) { setCurrentTrack(queue[0]); setPlaying(true); recordPlay(queue[0]); }
+      if (queue.length) {
+        setCurrentTrack(queue[0]);
+        setCurrentIndex(0);
+        setPlaying(true);
+        recordPlay(queue[0]);
+      }
       return;
     }
     setPlaying((p) => !p);
@@ -176,14 +269,7 @@ export function PlayerProvider({ children }) {
 
   const next = () => advance(1);
   const prev = () => advance(-1);
-
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    const onEnd = () => next();
-    audio.addEventListener('ended', onEnd);
-    return () => audio.removeEventListener('ended', onEnd);
-  });
+  nextRef.current = next;
 
   const seek = (e) => {
     const audio = audioRef.current;
@@ -192,13 +278,13 @@ export function PlayerProvider({ children }) {
     if (audio && audio.duration) audio.currentTime = Math.max(0, Math.min(1, ratio)) * audio.duration;
   };
   const onVolume = (e) => {
-    const v = parseFloat(e.target.value);
+    const v = normalizeVolume(e.target.value);
     setVolume(v);
     if (audioRef.current) audioRef.current.volume = v;
   };
 
   return (
-    <PlayerContext.Provider value={{ tracks, queue, currentTrack, playing, progress, volume, recent, clearRecent, playsById, playTrack, addToQueue, playQueue, removeFromQueue, clearQueue, toggle, prev, next, seek, onVolume, audioRef, setAudio }}>
+    <PlayerContext.Provider value={{ tracks, queue, currentTrack, currentIndex, playing, progress, volume, recent, clearRecent, playsById, playTrack, addToQueue, playQueueIndex, playQueue, removeFromQueue, clearQueue, toggle, prev, next, seek, onVolume, audioRef, setAudio }}>
       {children}
     </PlayerContext.Provider>
   );

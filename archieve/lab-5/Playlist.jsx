@@ -48,7 +48,6 @@ export default function Playlist() {
           <div className="pl-hero__actions">
             <button type="button" className="track__buttons" onClick={() => playQueue(tracks)} disabled={!tracks.length}>PLAY ALL</button>
             <button type="button" className="track__buttons" onClick={() => tracks.forEach((t) => addToQueue(t))} disabled={!tracks.length}>ADD ALL TO QUEUE</button>
-            <button type="button" className="track__buttons" onClick={() => navigate('/account?playlist=' + id)}>MANAGE</button>
           </div>
         </div>
       </section>

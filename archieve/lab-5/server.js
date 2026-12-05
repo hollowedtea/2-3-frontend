@@ -6,7 +6,7 @@ const auth = require('./auth');
 const db = require('./db');
 const { createProfile } = db;
 
-const PORT = process.env.PORT || 4000;
+const PORT = process.env.PORT || 10000;
 const PUBLIC = path.join(__dirname, 'public');
 const MAX_BODY_BYTES = 50e6;
 const MAX_PLAY_SECONDS = 3600;
@@ -16,10 +16,15 @@ const MIME = {
   '.wav': 'audio/wav',
   '.json': 'application/json',
   '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
-  '.webp': 'image/webp'
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.ico': 'image/x-icon',
+  '.txt': 'text/plain'
 };
 
 const TRACK_SELECT = `
@@ -185,6 +190,8 @@ function commentRow(row) {
     track_id: row.track_id,
     user_id: row.user_id,
     author: row.author || 'Unknown',
+    author_avatar: row.author_avatar || '',
+    author_profile_id: row.author_profile_id || null,
     body: row.body,
     created_at: row.created_at
   };
@@ -192,7 +199,8 @@ function commentRow(row) {
 
 function getComment(id) {
   return db.prepare(`
-    SELECT c.id, c.track_id, c.user_id, c.body, c.created_at, u.username AS author
+    SELECT c.id, c.track_id, c.user_id, c.body, c.created_at,
+      u.username AS author, u.avatar AS author_avatar, u.profile_id AS author_profile_id
     FROM comments c
     JOIN users u ON u.id = c.user_id
     WHERE c.id = ?
@@ -341,7 +349,7 @@ const server = http.createServer(async (req, res) => {
   const url = req.url.split('?')[0];
   const params = new URL(req.url, 'http://localhost').searchParams;
 
-  if (req.method === 'GET' && (url.startsWith('/music/') || url.startsWith('/covers/') || url.startsWith('/images/'))) {
+  if (req.method === 'GET' && !url.startsWith('/api/')) {
     if (serveStatic(req, res)) return;
   }
 
@@ -480,7 +488,8 @@ const server = http.createServer(async (req, res) => {
         }
 
         const rows = db.prepare(`
-          SELECT c.id, c.track_id, c.user_id, c.body, c.created_at, u.username AS author
+          SELECT c.id, c.track_id, c.user_id, c.body, c.created_at,
+            u.username AS author, u.avatar AS author_avatar, u.profile_id AS author_profile_id
           FROM comments c
           JOIN users u ON u.id = c.user_id
           WHERE c.track_id = ?
@@ -881,18 +890,21 @@ const server = http.createServer(async (req, res) => {
 
     const playlistMatch = url.match(/^\/api\/playlists\/(\d+)$/);
     if (playlistMatch) {
-      const user = requireUser(req, res);
-      if (!user) return;
-
       const playlistId = Number(playlistMatch[1]);
-      getOwnedPlaylist(user.id, playlistId);
 
       if (req.method === 'GET') {
+        const playlist = db.prepare('SELECT * FROM playlists WHERE id = ?').get(playlistId);
+        if (!playlist) {
+          const error = new Error('Playlist not found');
+          error.status = 404;
+          throw error;
+        }
+
         const rows = db.prepare(`
           ${TRACK_SELECT}
           JOIN playlist_tracks pt ON pt.track_id = t.id
           WHERE pt.playlist_id = ?
-          ORDER BY pt.rowid DESC
+          ORDER BY pt.rowid ASC
         `).all(playlistId);
 
         send(res, 200, {
@@ -901,6 +913,10 @@ const server = http.createServer(async (req, res) => {
         });
         return;
       }
+
+      const user = requireUser(req, res);
+      if (!user) return;
+      getOwnedPlaylist(user.id, playlistId);
 
       if (req.method === 'PUT') {
         const body = await parseBody(req);
@@ -927,6 +943,17 @@ const server = http.createServer(async (req, res) => {
         db.prepare('DELETE FROM playlist_tracks WHERE playlist_id = ?').run(playlistId);
         db.prepare('DELETE FROM playlists WHERE id = ?').run(playlistId);
         send(res, 200, { ok: true });
+        return;
+      }
+    }
+
+    // Serve the built frontend for any other GET request (SPA fallback).
+    if (req.method === 'GET' && !url.startsWith('/api/')) {
+      const indexPath = path.join(PUBLIC, 'index.html');
+      if (fs.existsSync(indexPath) && fs.statSync(indexPath).isFile()) {
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        res.end(fs.readFileSync(indexPath));
         return;
       }
     }

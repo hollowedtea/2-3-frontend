@@ -1,7 +1,8 @@
 .header__account,
 .header__logout,
 .header__login,
-.header__upload {
+.header__upload,
+.header__sidebar-toggle {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -13,12 +14,14 @@
   background: var(--transparent);
   border: 1px solid var(--gray-b);
   color: var(--text);
+  flex: none;
 }
 
 .header__account:hover,
 .header__logout:hover,
 .header__login:hover,
-.header__upload:hover {
+.header__upload:hover,
+.header__sidebar-toggle:hover {
   background: var(--gray);
   border-color: var(--gray-b);
   filter: brightness(1);
@@ -34,3 +37,9 @@
 .header__upload { border-color: var(--green-b); }
 .header__login:hover,
 .header__upload:hover { background: var(--green); }
+
+@media (max-width: 640px) {
+  .header__sidebar-toggle {
+    display: none;
+  }
+}

@@ -6,7 +6,7 @@
   min-height: 34px;
   padding: 0 10px;
   font-size: 14px;
-  background: var(--transparent);
+  background: var(--black);
   border: 1px solid var(--gray-b);
   color: var(--text);
 }

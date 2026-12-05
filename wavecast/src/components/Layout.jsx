@@ -4,7 +4,6 @@ import { usePlayer } from '../context/PlayerContext';
 import { useLibrary } from '../context/LibraryContext';
 import { mediaUrl } from '../lib/media';
 import Cover from './Cover';
-import Waveform from './Waveform';
 import AsciiBackground from './AsciiBackground';
 import '../styles/style.css';
 import '../styles/components/queue.css';
@@ -17,11 +16,12 @@ export default function Layout() {
   const navigate = useNavigate();
   const player = usePlayer();
   const library = useLibrary();
-  const { currentTrack, playing, progress, volume, queue, playTrack, removeFromQueue, clearQueue, toggle, prev, next, seek, onVolume, setAudio, playsById } = player;
+  const { currentTrack, currentIndex, playing, progress, volume, queue, playQueueIndex, removeFromQueue, clearQueue, toggle, prev, next, seek, onVolume, setAudio, playsById } = player;
   const [queueOpen, setQueueOpen] = useState(false);
   const [headerQuery, setHeaderQuery] = useState('');
   const [spin, setSpin] = useState(0);
   const [volumeOpen, setVolumeOpen] = useState(false);
+  const [sidebarHidden, setSidebarHidden] = useState(false);
   const volumeRef = useRef(null);
   const { user } = library;
 
@@ -42,6 +42,11 @@ export default function Layout() {
   }, [playing]);
 
   const loggedIn = !!user;
+  const layoutClass = [
+    'layout',
+    sidebarHidden ? 'layout--sidebar-hidden' : '',
+    currentTrack ? '' : 'layout--no-player',
+  ].filter(Boolean).join(' ');
 
   const logout = async () => {
     const token = localStorage.getItem('wavecast_token');
@@ -56,17 +61,19 @@ export default function Layout() {
   return (
     <>
       <AsciiBackground />
-      <div className="layout">
+      <div className={layoutClass}>
       <aside className="sidebar">
         <NavLink to="/" className="sidebar__brand">
           <img className="logo" src="/logo.svg" alt="Wavecast logo" />
           <div className="brand-name">Wavecast</div>
         </NavLink>
         <div className="sidebar__list">
-          <NavLink to="/saved-tracks">
-            <div className="sidebar__title">
-            <div className="link">Saved Tracks</div>
-            </div>
+          <NavLink to="/saved-tracks" className="pl-item">
+              <Cover className="pl-cover" />
+              <div className="pl-text">
+                <div className="pl-text__name">Saved Tracks</div>
+                <div className="pl-text__meta">{library.savedTracks.length} tracks</div>
+              </div>
           </NavLink>
           <div className="sidebar__title">My Playlists</div>
           {library.playlists.length === 0 && <div className="sidebar__empty">No playlists</div>}
@@ -83,15 +90,26 @@ export default function Layout() {
       </aside>
 
       <header className="header">
+        <button
+          type="button"
+          className="header__sidebar-toggle"
+          onClick={() => setSidebarHidden((hidden) => !hidden)}
+          aria-label={sidebarHidden ? 'Show sidebar' : 'Hide sidebar'}
+          aria-expanded={!sidebarHidden}
+          title={sidebarHidden ? 'Show sidebar' : 'Hide sidebar'}
+          style={{fontWeight: "bold"}}
+        >
+          {sidebarHidden ? ">" : "<"} 
+        </button>
         <form className="search" role="search" onSubmit={(e) => { e.preventDefault(); navigate('/search?q=' + encodeURIComponent(headerQuery.trim())); }}>
           <input type="search" value={headerQuery} onChange={(e) => setHeaderQuery(e.target.value)} placeholder="Search artists, tracks and playlists" aria-label="Search artists, tracks and playlists" />
         </form>
         <div className="header__user">
-          {loggedIn && user.avatar && <img className="photo" src={mediaUrl(user.avatar)} alt="" />}
+          {loggedIn && user.avatar && <Cover src={mediaUrl(user.avatar)} className="photo" linkTo="/account"/>}
           {loggedIn ? (
             <NavLink to="/account" className="header__account">{user.username ? user.username : 'Account'}</NavLink>
           ) : (
-            <span className="header__account">Account</span>
+            <div/>
           )}
           {loggedIn ? (
             <button type="button" className="header__logout" onClick={logout}>Logout</button>
@@ -107,9 +125,10 @@ export default function Layout() {
       </main>
 
       <audio ref={setAudio} preload="none" />
+      {currentTrack && (
       <footer className="player">
-        <Cover src={currentTrack && currentTrack.cover} className="player__cover" />
-        <div className="player__now">{currentTrack ? '[' + currentTrack.title + ']' : ''}</div>
+        <Cover src={currentTrack.cover} className="player__cover" />
+        <div className="player__now">{currentTrack.title}</div>
         <button type="button" className="player__back" onClick={prev} aria-label="Back">≪</button>
         <button type="button" className="player__play" onClick={toggle} aria-label={playing ? 'Pause' : 'Play'}>{playing ? SPINNER[spin] : '▶'}</button>
         <button type="button" className="player__forward" onClick={next} aria-label="Forward">≫</button>
@@ -121,9 +140,11 @@ export default function Layout() {
             </div>
           )}
         </div>
-        <div className="player__progress" id="playerProgress" onClick={seek}>{progress}</div>
+        <div className="player__progress" id="playerProgress" onClick={seek}></div>
+        <a className="player__progress-text">{progress}</a>
         <button type="button" className="player__queue" onClick={() => setQueueOpen(true)} aria-label="Queue">≡</button>
       </footer>
+      )}
       {queueOpen && (
         <div className="modal-backdrop" onClick={() => setQueueOpen(false)}>
           <div className="modal modal--queue" onClick={(e) => e.stopPropagation()}>
@@ -137,22 +158,30 @@ export default function Layout() {
             <div className="queue">
               {queue.length === 0 && <div className="box"><div className="track__metrics">Your queue is empty.</div></div>}
               {queue.map((tr, i) => (
-                <article className="box track" key={i}>
+                <article
+                  className={'box track' + (i === currentIndex ? ' track--current' : '')}
+                  key={i}
+                  aria-current={i === currentIndex ? 'true' : undefined}
+                >
                   <div className="track__row">
                     <Cover src={tr.cover} className="track__cover" placeholder="Track Cover" />
                     <div className="track__body">
                       <div className="queue__title-row">
-                        <span className="queue__index">{String(i + 1).padStart(2, '0')}</span>
+                        <span className={'queue__index'}>
+                          {String(i + 1).padStart(2, '0')}
+                        </span>
                         <Link to={'/track?id=' + tr.id} className="track__name" onClick={() => setQueueOpen(false)}>{tr.title}</Link>
+                        {i === currentIndex && <span className="queue__now-playing">Now Playing</span>}
                       </div>
-                      <div className="track__author">{tr.artist}</div>
-                      <Waveform src={tr.src} />
-                      <div className="track__meta">
-                        <div className="track__metrics">{tr.genre || 'Genre'} &#x2022;</div>
-                        <div className="track__metrics">{playsById[tr.id] ?? tr.plays ?? 0} plays &#x2022;</div>
-                        <div className="track__metrics">{tr.comment_count || 0} comments</div>
-                        <button type="button" className="track__buttons" onClick={() => { playTrack(tr); setQueueOpen(false); }}>PLAY</button>
-                        <button type="button" className="track__buttons" onClick={() => removeFromQueue(i)}>REMOVE</button>
+                      <div>
+                        <div className="track__author">{tr.artist}</div>
+                        <div className="track__meta">
+                          <div className="track__metrics">{tr.genre || 'Genre'} &#x2022;</div>
+                          <div className="track__metrics">{playsById[tr.id] ?? tr.plays ?? 0} plays &#x2022;</div>
+                          <div className="track__metrics">{tr.comment_count || 0} comments</div>
+                            <button type="button" className="track__buttons" onClick={() => { playQueueIndex(i); setQueueOpen(false); }}>PLAY</button>
+                            <button type="button" className="track__buttons" onClick={() => removeFromQueue(i)}>REMOVE</button>
+                          </div>
                       </div>
                     </div>
                   </div>

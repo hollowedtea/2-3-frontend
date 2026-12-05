@@ -95,7 +95,8 @@
   min-height: 0;
   padding: 0;
   border-radius: 50%;
-  font-size: 6px;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .comment__body {

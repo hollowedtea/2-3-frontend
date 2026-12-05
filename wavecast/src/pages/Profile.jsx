@@ -59,8 +59,10 @@ export default function Profile() {
     <>
       <section className="box hero profile__hero">
         {avatar}
-        <div className="hero__title">{profile.name}</div>
-        <div className="hero__text">{tracks.length} tracks uploaded · {playlists.length} playlists</div>
+        <div>
+          <div className="hero__title">{profile.name}</div>
+          <div className="hero__text">{tracks.length} tracks uploaded · {playlists.length} playlists</div>
+        </div>
       </section>
       <div className="feed-label profile__label">Playlists by {profile.name}</div>
       <div className="feed">
@@ -68,7 +70,7 @@ export default function Profile() {
         {playlists.map((playlist) => (
           <article className="box track" key={playlist.id}>
             <div className="track__row">
-              <Cover src={playlist.cover} className="track__cover" placeholder="Playlist Cover" />
+              <Cover src={playlist.cover} className="track__cover" placeholder="Playlist Cover" linkTo={'/playlist?id=' + playlist.id} />
               <div className="track__body">
                 <Link className="track__name" to={'/playlist?id=' + playlist.id}>{playlist.name}</Link>
                 <div className="track__author">By {playlist.owner}</div>
@@ -88,7 +90,7 @@ export default function Profile() {
         {tracks.map((t) => (
           <article className="box track" key={t.id}>
             <div className="track__row">
-              <Cover src={t.cover} className="track__cover" placeholder="Track Cover" />
+              <Cover src={t.cover} className="track__cover" placeholder="Track Cover" linkTo={'/track?id=' + t.id}/>
               <div className="track__body">
                 <Link to={'/track?id=' + t.id} className="track__name">{t.title}</Link>
                 <div className="track__author">{t.artist}</div>

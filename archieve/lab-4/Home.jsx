@@ -68,7 +68,7 @@ export default function Home() {
           {tracks.map((t, i) => (
             <article className="box track" key={t.id || i}>
               <div className="track__row">
-                <Cover src={t.cover} className="track__cover" placeholder="" />
+                <Cover src={t.cover} className="track__cover" placeholder="" linkTo={'/track?id=' + t.id}/>
                 <div className="track__body">
                   <Link to={'/track?id=' + t.id} className="track__name">{t.title}</Link>
                   {t.profile_id
@@ -99,10 +99,11 @@ export default function Home() {
                   {recommendedArtist.name}
                 </Link>
                 {recommendedArtist.avatar ? (
-                  <img
+                  <Cover
                     className="artist__image"
                     src={mediaUrl(recommendedArtist.avatar)}
                     alt={recommendedArtist.name}
+                    linkTo={'/profile/' + recommendedArtist.id}
                   />
                 ) : (
                   <div className="cover-placeholder artist__image"></div>

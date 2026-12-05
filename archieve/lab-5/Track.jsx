@@ -148,21 +148,31 @@ export default function Track() {
             <h2 className="box__title">Comments</h2>
             {localStorage.getItem('wavecast_token') ? (
               <form className="cform" onSubmit={submitComment}>
-                <div className="cover-placeholder comment__photo">{user ? user.username.slice(0, 2).toUpperCase() : 'ME'}</div>
+                <Cover
+                  src={user?.avatar}
+                  className="comment__photo"
+                  placeholder={(user?.username || '?').slice(0, 1).toUpperCase()}
+                />
                 <textarea rows="3" maxLength="2000" placeholder="Write a comment" aria-label="Write a comment" value={commentText} onChange={(e) => setCommentText(e.target.value)} required />
-                <button type="submit" className="track__buttons" disabled={commentBusy}>POST COMMENT</button>
+                <button type="submit" className="track__buttons" disabled={commentBusy}>Post comment</button>
               </form>
             ) : (
-              <div className="track__metrics">Log in to comment. <Link to="/login" className="track__buttons">LOG IN</Link></div>
+              <div className="track__metrics">Log in to comment. <Link to="/login" className="track__buttons">Log In</Link></div>
             )}
             <p className="form-error" role="alert" hidden={!commentStatus}>{commentStatus}</p>
             {comments.length === 0 && <div className="track__metrics">No comments yet.</div>}
             {comments.map((comment) => (
               <div className="comment" key={comment.id}>
-                <div className="cover-placeholder comment__photo">{String(comment.author).slice(0, 2).toUpperCase()}</div>
+                <Cover
+                  src={comment.author_avatar}
+                  className="comment__photo"
+                  placeholder={comment.author.slice(0, 1).toUpperCase()}
+                />
                 <div className="comment__body">
                   <div className="comment__head">
-                    <div className="comment__author">{comment.author}</div>
+                    {comment.author_profile_id
+                      ? <Link to={'/profile/' + comment.author_profile_id} className="comment__author">{comment.author}</Link>
+                      : <div className="comment__author">{comment.author}</div>}
                     <div className="track__metrics">{formatDate(comment.created_at)}</div>
                   </div>
                   <div className="comment__text">{comment.body}</div>

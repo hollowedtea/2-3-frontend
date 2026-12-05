@@ -11,6 +11,7 @@
   --green-b: #07c480;
   --gray: #1d1d1d;
   --gray-b: #636363;
+  --black: #000000;
 
   --line: #262626;
   --page: #0a0a0a;
@@ -22,7 +23,7 @@
   --focus: #009fff;
   --focus-fill: rgba(0, 159, 255, 0.35);
 
-  --sidebar-w: 15%;
-  --header-h: 64px;
-  --player-h: 72px;
+  --sidebar-w: clamp(96px, 15vw, 220px);
+  --header-h: clamp(56px, 6vw, 72px);
+  --player-h: clamp(64px, 7vw, 80px);
 }

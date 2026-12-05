@@ -1,62 +1,25 @@
-import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useLibrary } from '../context/LibraryContext';
 import { usePlayer } from '../context/PlayerContext';
 import Cover from '../components/Cover';
 import Waveform from '../components/Waveform';
-import '../styles/pages/saved-tracks.css';
 import '../styles/base/forms.css';
 
 export default function SavedTracks() {
   const navigate = useNavigate();
   const library = useLibrary();
-  const { playTrack, addToQueue, playsById } = usePlayer();
-  const [selected, setSelected] = useState([]);
-  const [playlistModal, setPlaylistModal] = useState(false);
-  const [status, setStatus] = useState('');
-  const selectedTracks = library.savedTracks.filter((t) => selected.includes(t.id));
+  const { playTrack, addToQueue, playQueue, playsById } = usePlayer();
 
-  const toggle = (id) => {
-    setSelected((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]));
-  };
-
-  const queueSelected = () => {
-    selectedTracks.forEach((track) => addToQueue(track));
-    setSelected([]);
-  };
-
-  const addSelectedToPlaylist = async (playlist) => {
-    try {
-      for (const track of selectedTracks) {
-        await library.addToPlaylist(playlist.id, track.id);
-      }
-      setPlaylistModal(false);
-      setSelected([]);
-      setStatus('Added to ' + playlist.name + '.');
-    } catch (err) {
-      setStatus(err.message);
-    }
-  };
+  const playAll = () => playQueue(library.savedTracks);
 
   return (
     <>
       <section className="box hero">
         <div className="hero__title">Saved Tracks</div>
         <div className="hero__text">{library.savedTracks.length} {library.savedTracks.length === 1 ? 'track' : 'tracks'} in your library</div>
+        <button type="button" className="play-saved__button track__buttons" onClick={playAll} disabled={!library.savedTracks.length}>PLAY ALL</button>
       </section>
       <div className="feed-label">Your Music</div>
-      <section className="box selection-bar">
-        <div className="row-head">
-          <div className="track__metrics">Selection — {selected.length} selected</div>
-          <div className="row-head-actions">
-            <button type="button" className="track__buttons" onClick={() => setSelected(library.savedTracks.map((t) => t.id))} disabled={!library.savedTracks.length}>SELECT ALL</button>
-            <button type="button" className="track__buttons" onClick={() => setSelected([])} disabled={!selected.length}>CLEAR</button>
-            <button type="button" className="track__buttons" onClick={queueSelected} disabled={!selected.length}>ADD TO QUEUE</button>
-            <button type="button" className="track__buttons" onClick={() => setPlaylistModal(true)} disabled={!selected.length}>ADD TO PLAYLIST</button>
-          </div>
-        </div>
-        <p className="form-error" role="alert" hidden={!status}>{status}</p>
-      </section>
       <div className="feed">
         {library.savedTracks.length === 0 && <div className="box"><div className="track__metrics">No saved tracks yet.</div></div>}
         {library.savedTracks.map((t) => (
@@ -64,12 +27,7 @@ export default function SavedTracks() {
             <div className="track__row">
               <Cover src={t.cover} className="track__cover" placeholder="Track Cover" />
               <div className="track__body">
-                <div className="track__title-row">
-                  <label className="selection-check">
-                    <input type="checkbox" checked={selected.includes(t.id)} onChange={() => toggle(t.id)} aria-label={'Select ' + t.title} />
-                  </label>
-                  <Link to={'/track?id=' + t.id} className="track__name">{t.title}</Link>
-                </div>
+                <Link to={'/track?id=' + t.id} className="track__name">{t.title}</Link>
                 {t.profile_id
                   ? <Link to={'/profile/' + t.profile_id} className="track__author">{t.artist}</Link>
                   : <div className="track__author">{t.artist}</div>}
@@ -87,26 +45,6 @@ export default function SavedTracks() {
           </article>
         ))}
       </div>
-
-      {playlistModal && (
-        <div className="modal-backdrop" onClick={() => setPlaylistModal(false)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
-            <div className="modal__head">
-              <h2 className="box__title">Add to Playlist</h2>
-              <button type="button" className="track__buttons" onClick={() => setPlaylistModal(false)}>CLOSE</button>
-            </div>
-            <div className="modal__list">
-              {library.playlists.length === 0 && <div className="track__metrics">No playlists yet.</div>}
-              {library.playlists.map((playlist) => (
-                <button type="button" className="modal__item" key={playlist.id} onClick={() => addSelectedToPlaylist(playlist)}>
-                  <span className="modal__item-title">{playlist.name}</span>
-                  <span className="track__metrics">{playlist.track_count} tracks</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
     </>
   );
 }

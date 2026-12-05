@@ -52,8 +52,7 @@
 
 /* Library rows */
 .account-track,
-.account-playlist,
-.account-picker {
+.account-playlist {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -71,8 +70,7 @@
   flex: none;
 }
 
-.account-track__body,
-.account-picker__body {
+.account-track__body {
   flex: 1;
   min-width: 0;
   display: flex;
@@ -83,6 +81,8 @@
 .account-track__title {
   font-size: 16px;
   font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .account-playlist__name {

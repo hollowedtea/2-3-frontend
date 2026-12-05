@@ -6,10 +6,11 @@ import { useLibrary } from '../context/LibraryContext';
 import { usePlayer } from '../context/PlayerContext';
 import ImageUpload from '../components/ImageUpload';
 import Cover from '../components/Cover';
+import '../styles/components/queue.css';
 import '../styles/pages/account.css';
 import '../styles/base/forms.css';
 
-function TrackLine({ track, onPlay, onQueue, action, onAction, playsById }) {
+function TrackLine({ track, onPlay, onQueue, action, onAction, playsById, showPlayQueue = true }) {
   return (
     <div className="account-track">
       <Cover src={track.cover} className="account-track__cover" />
@@ -20,8 +21,12 @@ function TrackLine({ track, onPlay, onQueue, action, onAction, playsById }) {
           : <div className="track__author">{track.artist}</div>}
         <div className="track__metrics">{playsById[track.id] ?? track.plays ?? 0} plays · {track.comment_count || 0} comments</div>
       </div>
-      <button type="button" className="track__buttons" onClick={() => onPlay(track)}>PLAY</button>
-      <button type="button" className="track__buttons" onClick={() => onQueue(track)}>ADD TO QUEUE</button>
+      {showPlayQueue && (
+        <>
+          <button type="button" className="track__buttons" onClick={() => onPlay(track)}>PLAY</button>
+          <button type="button" className="track__buttons" onClick={() => onQueue(track)}>ADD TO QUEUE</button>
+        </>
+      )}
       {action && <button type="button" className="track__buttons" onClick={() => onAction(track)}>{action}</button>}
     </div>
   );
@@ -49,6 +54,11 @@ export default function Account() {
   const [playlistTracks, setPlaylistTracks] = useState([]);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerTracks, setPickerTracks] = useState([]);
+
+  // Derive the picker list from the current playlist so it changes immediately.
+  const availablePickerTracks = pickerTracks.filter(
+    (track) => !playlistTracks.some((added) => added.id === track.id)
+  );
 
   useEffect(() => {
     if (user) {
@@ -147,6 +157,8 @@ export default function Account() {
   };
 
   const removePlaylist = async (playlist) => {
+    if (!window.confirm('Delete this playlist? This cannot be undone.')) return;
+
     try {
       await library.deletePlaylist(playlist.id);
       if (activePlaylist && activePlaylist.id === playlist.id) {
@@ -268,7 +280,6 @@ export default function Account() {
               <div className="row-head">
                 <h2 className="box__title">{activePlaylist.name}</h2>
                 <div className="row-head-actions">
-                  <button type="button" className="track__buttons" onClick={() => playQueue(playlistTracks)} disabled={!playlistTracks.length}>PLAY ALL</button>
                   <button type="button" className="track__buttons" onClick={openPicker}>ADD SAVED TRACKS</button>
                   <button type="button" className="track__buttons" onClick={() => setActivePlaylist(null)}>CLOSE</button>
                 </div>
@@ -276,7 +287,7 @@ export default function Account() {
               {activePlaylist.description && <div className="track__metrics">{activePlaylist.description}</div>}
               {playlistTracks.length === 0 && <div className="track__metrics">No tracks yet.</div>}
               {playlistTracks.map((track) => (
-                <TrackLine key={track.id} track={track} onPlay={playTrack} onQueue={addToQueue} action="REMOVE" onAction={dropTrack} playsById={playsById} />
+                <TrackLine key={track.id} track={track} action="REMOVE" onAction={dropTrack} playsById={playsById} showPlayQueue={false} />
               ))}
             </div>
           )}
@@ -311,21 +322,39 @@ export default function Account() {
 
       {pickerOpen && (
         <div className="modal-backdrop" onClick={() => setPickerOpen(false)}>
-          <div className="modal" onClick={(e) => e.stopPropagation()}>
+          <div className="modal modal--queue" onClick={(e) => e.stopPropagation()}>
             <div className="modal__head">
               <h2 className="box__title">Select Saved Tracks</h2>
-              <button type="button" className="track__buttons" onClick={() => setPickerOpen(false)}>CLOSE</button>
+              <div className="row-head-actions">
+                <button type="button" className="track__buttons" onClick={() => setPickerOpen(false)}>CLOSE</button>
+              </div>
             </div>
-            <div className="modal__list">
-              {pickerTracks.length === 0 && <div className="track__metrics">No saved tracks yet.</div>}
-              {pickerTracks.map((track) => (
-                <div className="account-picker" key={track.id}>
-                  <div className="account-picker__body">
-                    <div className="account-track__title">{track.title}</div>
-                    <div className="track__metrics">{track.artist}</div>
-                  </div>
-                  <button type="button" className="track__buttons" onClick={() => addTrack(track)}>ADD</button>
+            <div className="queue">
+              {availablePickerTracks.length === 0 && (
+                <div className="box">
+                  <div className="track__metrics">No saved tracks left to add.</div>
                 </div>
+              )}
+              {availablePickerTracks.map((track) => (
+                <article className="box track" key={track.id}>
+                  <div className="track__row">
+                    <Cover src={track.cover} className="track__cover" placeholder="Track Cover" />
+                    <div className="track__body">
+                      <div className="queue__title-row">
+                        <Link to={'/track?id=' + track.id} className="track__name" onClick={() => setPickerOpen(false)}>{track.title}</Link>
+                      </div>
+                      <div>
+                        <div className="track__author">{track.artist}</div>
+                        <div className="track__meta">
+                          <div className="track__metrics">{track.genre || 'Genre'} &#x2022;</div>
+                          <div className="track__metrics">{playsById[track.id] ?? track.plays ?? 0} plays &#x2022;</div>
+                          <div className="track__metrics">{track.comment_count || 0} comments</div>
+                          <button type="button" className="track__buttons" onClick={() => addTrack(track)}>ADD</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </article>
               ))}
             </div>
           </div>
